@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BinaryQuest — Universidad Científica del Sur</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root {
+  --navy:    #0D1B3E;
+  --navy2:   #1A2D5A;
+  --navy3:   #243870;
+  --orange:  #F26522;
+  --orange2: #FF8C42;
+  --white:   #FFFFFF;
+  --gray:    #B0BEC5;
+  --light:   #E8EEF7;
+  --green:   #2ECC71;
+  --red:     #E74C3C;
+  --yellow:  #F1C40F;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Montserrat', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  min-height: 100vh;
+}
+
+/* ── LAYOUT ── */
+.screen { display:none; min-height:100vh; flex-direction:column; }
+.screen.on { display:flex; }
+
+/* ── HEADER BAR ── */
+.topbar {
+  background: var(--navy2);
+  border-bottom: 3px solid var(--orange);
+  padding: 12px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+.topbar .brand { display:flex; align-items:center; gap:14px; }
+.topbar .brand-icon {
+  width: 40px; height: 40px;
+  background: var(--orange);
+  border-radius: 8px;
+  display:flex; align-items:center; justify-content:center;
+  font-size: 20px; font-weight: 900; color: var(--white);
+  font-family: 'Space Mono', monospace;
+}
+.topbar .brand-text { line-height: 1.2; }
+.topbar .brand-uni { font-size: 9px; font-weight: 600; letter-spacing: 2px; color: var(--orange); text-transform:uppercase; }
+.topbar .brand-name { font-size: 15px; font-weight: 800; color: var(--white); }
+.topbar .slogan {
+  font-size: 9px; font-weight: 600; letter-spacing: 3px;
+  color: var(--orange); text-transform: uppercase;
+  border-left: 2px solid var(--orange); padding-left: 14px;
+}
+
+/* ── INTRO ── */
+#s-intro {
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  gap: 0;
+}
+.intro-hero {
+  text-align: center;
+  margin-bottom: 40px;
+}
+.intro-hero .pretitle {
+  font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+  color: var(--orange); font-weight: 700; margin-bottom: 12px;
+}
+.intro-hero h1 {
+  font-size: clamp(36px, 6vw, 64px);
+  font-weight: 900; line-height: 1.05;
+  color: var(--white); margin-bottom: 6px;
+}
+.intro-hero h1 span { color: var(--orange); }
+.intro-hero .subtitle {
+  font-size: 14px; color: var(--gray); font-weight: 500;
+  margin-bottom: 32px; line-height: 1.5;
+}
+.bin-decoration {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px; color: rgba(242,101,34,0.25);
+  letter-spacing: 3px; margin-bottom: 10px;
+}
+.card-intro {
+  background: var(--navy2);
+  border: 1px solid var(--navy3);
+  border-top: 3px solid var(--orange);
+  border-radius: 12px;
+  padding: 36px 40px;
+  width: 100%; max-width: 480px;
+  text-align: center;
+}
+.card-intro h2 {
+  font-size: 18px; font-weight: 800; margin-bottom: 8px;
+  color: var(--white);
+}
+.card-intro p {
+  font-size: 13px; color: var(--gray); line-height: 1.6; margin-bottom: 28px;
+}
+.intro-credits {
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--gray);
+  max-width: 680px;
+}
+.form-group { text-align: left; margin-bottom: 20px; }
+.form-group label {
+  display: block; font-size: 11px; font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--orange); margin-bottom: 8px;
+}
+.inp {
+  width: 100%;
+  background: var(--navy);
+  border: 1.5px solid var(--navy3);
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 15px; font-family: 'Montserrat', sans-serif;
+  color: var(--white); outline: none;
+  transition: border-color .2s;
+}
+.inp:focus { border-color: var(--orange); }
+.inp::placeholder { color: #4a5a7a; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font-family: 'Montserrat', sans-serif; font-weight: 700;
+  border: none; border-radius: 8px; cursor: pointer;
+  transition: all .15s; text-decoration: none;
+}
+.btn-primary {
+  background: var(--orange); color: var(--white);
+  padding: 14px 28px; font-size: 14px; width: 100%;
+  letter-spacing: 0.5px;
+}
+.btn-primary:hover { background: var(--orange2); transform: translateY(-1px); }
+.btn-primary:active { transform: scale(.98); }
+.btn-outline {
+  background: transparent; color: var(--orange);
+  border: 1.5px solid var(--orange);
+  padding: 10px 22px; font-size: 13px;
+}
+.btn-outline:hover { background: rgba(242,101,34,0.1); }
+.btn-ghost {
+  background: var(--navy3); color: var(--white);
+  padding: 10px 20px; font-size: 13px;
+}
+.btn-ghost:hover { background: #2d4490; }
+.btn-danger {
+  background: var(--red); color: var(--white);
+  padding: 12px 24px; font-size: 13px;
+}
+.btn-danger:hover { background: #c0392b; }
+
+/* ── MODULE SELECT ── */
+#s-select {
+  padding: 32px 20px;
+  align-items: center;
+}
+.select-header {
+  text-align: center; margin-bottom: 28px;
+}
+.select-header .player-greeting {
+  font-size: 12px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--orange); font-weight: 700; margin-bottom: 6px;
+}
+.select-header h2 { font-size: 26px; font-weight: 800; margin-bottom: 4px; }
+.select-header p { font-size: 13px; color: var(--gray); }
+
+.score-strip {
+  display: flex; gap: 12px; width: 100%; max-width: 560px;
+  margin-bottom: 24px;
+}
+.score-box {
+  flex: 1; background: var(--navy2);
+  border: 1px solid var(--navy3);
+  border-radius: 10px; padding: 12px 16px; text-align: center;
+}
+.score-box .s-label {
+  font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gray); font-weight: 700; margin-bottom: 6px;
+}
+.score-box .s-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 22px; font-weight: 700; color: var(--orange);
+}
+
+.module-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 14px; width: 100%; max-width: 560px; margin-bottom: 20px;
+}
+.mod-card {
+  background: var(--navy2);
+  border: 1px solid var(--navy3);
+  border-left: 4px solid var(--navy3);
+  border-radius: 12px; padding: 20px 18px;
+  cursor: pointer; transition: all .2s; text-align: left;
+}
+.mod-card:hover {
+  border-left-color: var(--orange);
+  transform: translateY(-2px);
+  background: #1e3366;
+}
+.mod-card .mod-icon {
+  font-size: 26px; margin-bottom: 10px;
+}
+.mod-card .mod-name {
+  font-size: 14px; font-weight: 800; color: var(--white); margin-bottom: 4px;
+}
+.mod-card .mod-desc {
+  font-size: 11px; color: var(--gray); line-height: 1.4;
+}
+.mod-card .mod-badge {
+  display: inline-block; margin-top: 10px;
+  background: rgba(242,101,34,0.15);
+  border: 1px solid rgba(242,101,34,0.3);
+  color: var(--orange); font-size: 10px; font-weight: 700;
+  padding: 3px 10px; border-radius: 20px; letter-spacing: 1px;
+}
+.mod-card.completed { border-left-color: var(--green); opacity: .7; }
+.mod-card.completed .mod-badge { background: rgba(46,204,113,.15); border-color:rgba(46,204,113,.3); color: var(--green); }
+
+/* ── GAME HUD ── */
+#s-question { padding: 0; }
+.game-hud {
+  background: var(--navy2);
+  border-bottom: 2px solid var(--navy3);
+  padding: 12px 24px;
+  display: flex; align-items: center;
+  gap: 16px; flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.hud-item { text-align: center; }
+.hud-item .h-label {
+  font-size: 9px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--gray); font-weight: 700; margin-bottom: 3px;
+}
+.hud-item .h-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 17px; font-weight: 700; color: var(--white);
+}
+.hud-item .h-val.orange { color: var(--orange); }
+.hud-item .h-val.green { color: var(--green); }
+.hud-sep { width: 1px; height: 36px; background: var(--navy3); flex-shrink: 0; }
+.hud-spacer { flex: 1; }
+
+/* Timer bar */
+.timer-track {
+  width: 100%; height: 5px; background: var(--navy3); flex-shrink: 0;
+}
+.timer-fill {
+  height: 100%; width: 100%;
+  background: var(--orange);
+  transition: width .95s linear, background .5s;
+}
+
+/* ── QUESTION AREA ── */
+.q-wrap {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 28px 20px; gap: 18px;
+}
+.q-prog-wrap {
+  width: 100%; max-width: 580px;
+  display: flex; align-items: center; gap: 10px;
+}
+.q-prog-track {
+  flex: 1; height: 6px; background: var(--navy3); border-radius: 3px; overflow: hidden;
+}
+.q-prog-fill {
+  height: 100%; background: var(--orange);
+  border-radius: 3px; transition: width .4s;
+}
+.q-prog-label { font-size: 11px; color: var(--gray); font-weight: 700; white-space: nowrap; }
+
+.q-card {
+  background: var(--navy2);
+  border: 1px solid var(--navy3);
+  border-top: 3px solid var(--orange);
+  border-radius: 14px;
+  padding: 28px 32px;
+  width: 100%; max-width: 580px;
+}
+.q-module-tag {
+  display: inline-block;
+  background: rgba(242,101,34,0.15);
+  border: 1px solid rgba(242,101,34,0.3);
+  color: var(--orange); font-size: 10px; font-weight: 700;
+  padding: 4px 12px; border-radius: 20px; letter-spacing: 2px;
+  text-transform: uppercase; margin-bottom: 16px;
+}
+.q-text { font-size: 14px; color: var(--gray); margin-bottom: 8px; line-height: 1.5; }
+.q-value {
+  font-family: 'Space Mono', monospace;
+  font-size: 32px; font-weight: 700; color: var(--white);
+  margin-bottom: 24px; letter-spacing: 3px; line-height: 1.2;
+}
+.opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opt-btn {
+  background: var(--navy);
+  border: 1.5px solid var(--navy3);
+  border-radius: 10px;
+  padding: 16px 12px;
+  font-family: 'Space Mono', monospace;
+  font-size: 16px; font-weight: 700; color: var(--white);
+  cursor: pointer; transition: all .15s; text-align: center;
+}
+.opt-btn:hover:not(:disabled) {
+  border-color: var(--orange); color: var(--orange);
+  background: rgba(242,101,34,.08);
+}
+.opt-btn:disabled { cursor: default; }
+.opt-btn.correct {
+  border-color: var(--green); background: rgba(46,204,113,.12);
+  color: var(--green);
+}
+.opt-btn.wrong {
+  border-color: var(--red); background: rgba(231,76,60,.12);
+  color: var(--red);
+}
+
+.feedback-box {
+  margin-top: 16px; border-radius: 8px;
+  padding: 12px 16px; font-size: 14px; font-weight: 700;
+  text-align: center; display: none;
+}
+.feedback-box.ok {
+  background: rgba(46,204,113,.12);
+  border: 1px solid rgba(46,204,113,.3);
+  color: var(--green);
+}
+.feedback-box.fail {
+  background: rgba(231,76,60,.12);
+  border: 1px solid rgba(231,76,60,.3);
+  color: var(--red);
+}
+.feedback-box.timeout {
+  background: rgba(241,196,15,.1);
+  border: 1px solid rgba(241,196,15,.3);
+  color: var(--yellow);
+}
+
+.next-row { display:flex; justify-content:flex-end; margin-top:14px; }
+
+/* ── RESULTS ── */
+#s-results {
+  padding: 32px 20px;
+  align-items: center;
+  gap: 20px;
+}
+.res-header { text-align: center; }
+.res-header .res-name {
+  font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+  color: var(--orange); font-weight: 700; margin-bottom: 8px;
+}
+.res-header h2 { font-size: 28px; font-weight: 900; margin-bottom: 12px; }
+.achievement-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(242,101,34,.15);
+  border: 1.5px solid rgba(242,101,34,.4);
+  color: var(--orange); font-size: 13px; font-weight: 700;
+  padding: 8px 18px; border-radius: 24px; letter-spacing: 1px;
+}
+
+.res-stats {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  gap: 12px; width: 100%; max-width: 520px;
+}
+.res-stat {
+  background: var(--navy2);
+  border: 1px solid var(--navy3);
+  border-radius: 12px; padding: 16px; text-align: center;
+}
+.res-stat .rs-label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: 2px;
+  color: var(--gray); font-weight: 700; margin-bottom: 8px;
+}
+.res-stat .rs-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 26px; font-weight: 700;
+}
+.rs-val.orange { color: var(--orange); }
+.rs-val.green { color: var(--green); }
+.rs-val.white { color: var(--white); }
+
+/* Charts */
+.chart-panel {
+  background: var(--navy2);
+  border: 1px solid var(--navy3);
+  border-radius: 12px; padding: 20px 24px;
+  width: 100%; max-width: 520px;
+}
+.chart-panel h3 {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 2px;
+  color: var(--orange); font-weight: 700; margin-bottom: 16px;
+}
+.bars-row { display:flex; align-items:flex-end; gap:10px; height:90px; }
+.bar-col { flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.bar-body {
+  width: 100%; min-height: 4px;
+  background: linear-gradient(180deg, var(--orange), #c04e15);
+  border-radius: 4px 4px 0 0;
+  transition: height .6s ease;
+}
+.bar-body.green-bar {
+  background: linear-gradient(180deg, var(--green), #1a8f4d);
+}
+.bar-pct {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px; color: var(--orange); font-weight: 700;
+}
+.bar-lbl {
+  font-size: 9px; color: var(--gray); text-align: center; line-height: 1.3;
+}
+
+.res-btn-row {
+  display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+  width: 100%; max-width: 520px;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:480px){
+  .module-grid { grid-template-columns: 1fr; }
+  .opts-grid { grid-template-columns: 1fr; }
+  .res-stats { grid-template-columns: 1fr 1fr; }
+  .q-value { font-size: 24px; }
+  .card-intro { padding: 24px 20px; }
+  .topbar .slogan { display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ INTRO ══════════ -->
+<div class="screen on" id="s-intro">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">01</div>
+      <div class="brand-text">
+        <div class="brand-uni">Universidad Científica del Sur</div>
+        <div class="brand-name">BinaryQuest</div>
+      </div>
+    </div>
+    <div class="slogan">MEJÓRATE TÚ, MEJORA EL MUNDO</div>
+  </div>
+
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px;gap:32px;">
+    <div class="intro-hero">
+      <div class="bin-decoration">01000010 01001001 01001110 01000001 01010010 01011001</div>
+      <div class="pretitle">Simulador Interactivo · Legal Tech</div>
+      <h1>Binary<span>Quest</span></h1>
+      <div class="subtitle">Domina el lenguaje binario practicando<br>conversiones entre decimal y binario con puntuación.</div>
+    </div>
+
+    <div class="card-intro">
+      <h2>¿Listo para el desafío?</h2>
+      <p>Practica únicamente conversiones entre decimal y binario. Al finalizar, descarga un reporte PDF con tus resultados.</p>
+      <div class="form-group">
+        <label>Tu nombre</label>
+        <input class="inp" id="player-name" placeholder="Escribe tu nombre completo..." maxlength="40" />
+      </div>
+      <button class="btn btn-primary" onclick="startGame()">Comenzar →</button>
+    </div>
+
+    <div style="text-align:center;">
+      <div style="font-size:11px;color:#2d3f5f;font-family:'Space Mono',monospace;letter-spacing:2px;">
+        01000011 01001001 01000101 01001110 01010100 01001001 01000110 01001001 01000011 01000001
+      </div>
+    </div>
+    <div class="intro-credits">Simulador elaborado por los profesores Manuel Santa Cruz y Dante Guerrero para el curso Legal Tech.</div>
+  </div>
+</div>
+
+<!-- ══════════ SELECT MODULE ══════════ -->
+<div class="screen" id="s-select">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">01</div>
+      <div class="brand-text">
+        <div class="brand-uni">Universidad Científica del Sur</div>
+        <div class="brand-name">BinaryQuest</div>
+      </div>
+    </div>
+    <div class="slogan">MEJÓRATE TÚ, MEJORA EL MUNDO</div>
+  </div>
+
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:32px 20px;gap:20px;">
+    <div class="select-header">
+      <div class="player-greeting" id="sel-greeting">Jugador</div>
+      <h2>Selecciona un módulo</h2>
+      <p>10 preguntas · 30 segundos por pregunta · Solo conversiones decimal/binario</p>
+    </div>
+
+    <div class="score-strip">
+      <div class="score-box">
+        <div class="s-label">Puntos acumulados</div>
+        <div class="s-val" id="sel-score">0</div>
+      </div>
+      <div class="score-box">
+        <div class="s-label">Módulos completados</div>
+        <div class="s-val" id="sel-mods">0 / 2</div>
+      </div>
+      <div class="score-box">
+        <div class="s-label">Precisión global</div>
+        <div class="s-val" id="sel-acc">—</div>
+      </div>
+    </div>
+
+    <div class="module-grid" id="module-grid">
+      <div class="mod-card" id="mod-0" onclick="loadModule(0)">
+        <div class="mod-icon">🔢</div>
+        <div class="mod-name">Decimal → Binario</div>
+        <div class="mod-desc">Convierte números decimales al sistema binario usando potencias de 2.</div>
+        <div class="mod-badge">MÓDULO 1</div>
+      </div>
+      <div class="mod-card" id="mod-1" onclick="loadModule(1)">
+        <div class="mod-icon">💡</div>
+        <div class="mod-name">Binario → Decimal</div>
+        <div class="mod-desc">Lee cadenas binarias y calcula su valor en el sistema decimal.</div>
+        <div class="mod-badge">MÓDULO 2</div>
+      </div>
+    </div>
+
+    <button class="btn btn-danger" onclick="endGame()">Finalizar y ver resultados</button>
+  </div>
+</div>
+
+<!-- ══════════ QUESTION ══════════ -->
+<div class="screen" id="s-question">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">01</div>
+      <div class="brand-text">
+        <div class="brand-uni">Universidad Científica del Sur</div>
+        <div class="brand-name">BinaryQuest</div>
+      </div>
+    </div>
+    <div class="slogan">MEJÓRATE TÚ, MEJORA EL MUNDO</div>
+  </div>
+  <div class="timer-track"><div class="timer-fill" id="timer-fill"></div></div>
+  <div class="game-hud">
+    <div class="hud-item">
+      <div class="h-label">Jugador</div>
+      <div class="h-val" id="hud-name" style="font-size:13px;font-family:'Montserrat',sans-serif;">—</div>
+    </div>
+    <div class="hud-sep"></div>
+    <div class="hud-item">
+      <div class="h-label">Puntos</div>
+      <div class="h-val orange" id="hud-pts">0</div>
+    </div>
+    <div class="hud-sep"></div>
+    <div class="hud-item">
+      <div class="h-label">Correctas</div>
+      <div class="h-val green" id="hud-ok">0</div>
+    </div>
+    <div class="hud-sep"></div>
+    <div class="hud-item">
+      <div class="h-label">Racha</div>
+      <div class="h-val" id="hud-streak">0🔥</div>
+    </div>
+    <div class="hud-spacer"></div>
+    <div class="hud-item">
+      <div class="h-label">Tiempo</div>
+      <div class="h-val" id="hud-timer">30</div>
+    </div>
+  </div>
+
+  <div class="q-wrap">
+    <div class="q-prog-wrap">
+      <div class="q-prog-track"><div class="q-prog-fill" id="q-prog" style="width:0%"></div></div>
+      <div class="q-prog-label" id="q-prog-label">1 / 10</div>
+    </div>
+
+    <div class="q-card">
+      <div class="q-module-tag" id="q-tag">Módulo</div>
+      <div class="q-text" id="q-text">Enunciado</div>
+      <div class="q-value" id="q-val">—</div>
+      <div class="opts-grid" id="q-opts"></div>
+      <div class="feedback-box" id="q-feedback"></div>
+      <div class="next-row">
+        <button class="btn btn-outline" id="next-btn" onclick="nextQuestion()" style="display:none">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ RESULTS ══════════ -->
+<div class="screen" id="s-results">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-icon">01</div>
+      <div class="brand-text">
+        <div class="brand-uni">Universidad Científica del Sur</div>
+        <div class="brand-name">BinaryQuest</div>
+      </div>
+    </div>
+    <div class="slogan">MEJÓRATE TÚ, MEJORA EL MUNDO</div>
+  </div>
+
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:32px 20px;gap:20px;overflow-y:auto;">
+    <div class="res-header">
+      <div class="res-name" id="res-name-label">Resultado de</div>
+      <h2 id="res-player-name">—</h2>
+      <div class="achievement-badge" id="res-badge">🏆 Cargando...</div>
+    </div>
+
+    <div class="res-stats">
+      <div class="res-stat">
+        <div class="rs-label">Puntos totales</div>
+        <div class="rs-val orange" id="r-pts">0</div>
+      </div>
+      <div class="res-stat">
+        <div class="rs-label">Precisión</div>
+        <div class="rs-val green" id="r-acc">0%</div>
+      </div>
+      <div class="res-stat">
+        <div class="rs-label">Respuestas</div>
+        <div class="rs-val white" id="r-ok">0/0</div>
+      </div>
+    </div>
+
+    <div class="chart-panel">
+      <h3>Precisión por módulo (%)</h3>
+      <div class="bars-row" id="chart-acc"></div>
+    </div>
+
+    <div class="chart-panel">
+      <h3>Tiempo promedio de respuesta (seg)</h3>
+      <div class="bars-row" id="chart-time"></div>
+    </div>
+
+    <div class="res-btn-row">
+      <button class="btn btn-primary" onclick="downloadPDF()" style="flex:1;max-width:260px;">
+        📄 Descargar Reporte PDF
+      </button>
+      <button class="btn btn-ghost" onclick="resetGame()" style="flex:1;max-width:200px;">
+        Jugar de nuevo
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══ STATE ══
+let player = '', score = 0, totalQ = 0, totalOk = 0, streak = 0, maxStreak = 0;
+let modsDone = 0, moduleResults = [];
+let currentModIdx = null;
+let qData = [], qIdx = 0, qAnswered = false;
+let timerInterval = null, timerLeft = 30, qStartTime = 0;
+let completedMods = new Set();
+
+const MOD_NAMES = ['Decimal → Binario','Binario → Decimal'];
+const MOD_TAGS  = ['DECIMAL → BINARIO','BINARIO → DECIMAL'];
+
+// ══ NAVIGATION ══
+function show(id) {
+  ['s-intro','s-select','s-question','s-results'].forEach(s => {
+    document.getElementById(s).classList.remove('on');
+  });
+  document.getElementById(id).classList.add('on');
+}
+
+// ══ INTRO ══
+function startGame() {
+  const n = document.getElementById('player-name').value.trim();
+  if (!n) {
+    const inp = document.getElementById('player-name');
+    inp.style.borderColor = '#E74C3C';
+    inp.placeholder = 'Por favor ingresa tu nombre...';
+    setTimeout(() => { inp.style.borderColor = ''; inp.placeholder = 'Escribe tu nombre completo...'; }, 1500);
+    return;
+  }
+  player = n;
+  document.getElementById('sel-greeting').textContent = '¡Hola, ' + player + '!';
+  updateSelectStats();
+  show('s-select');
+}
+
+// ══ MODULE SELECT ══
+function updateSelectStats() {
+  document.getElementById('sel-score').textContent = score;
+  document.getElementById('sel-mods').textContent = completedMods.size + ' / 2';
+  document.getElementById('sel-acc').textContent = totalQ > 0 ? Math.round(totalOk/totalQ*100) + '%' : '—';
+  moduleResults.forEach((r, i) => {
+    const card = document.getElementById('mod-' + r.modIdx);
+    if (card) {
+      card.classList.add('completed');
+      const badge = card.querySelector('.mod-badge');
+      if (badge) badge.textContent = '✓ ' + Math.round(r.acc*100) + '% COMPLETADO';
+    }
+  });
+}
+
+// ══ GENERATE QUESTIONS ══
+function dec2bin(n) { return n.toString(2); }
+function padBin(n, bits) { return dec2bin(n).padStart(bits, '0'); }
+
+function shuffle(a) {
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function genWrongBin(correct, range) {
+  const set = new Set([correct]);
+  while (set.size < 4) {
+    const delta = (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random()*8)+1);
+    const n = parseInt(correct,2) + delta;
+    if (n > 0 && n <= range) set.add(dec2bin(n));
+  }
+  return shuffle([...set]);
+}
+function genWrongDec(correct, max) {
+  const set = new Set([correct]);
+  while (set.size < 4) {
+    const delta = (Math.random()>.5?1:-1)*(Math.floor(Math.random()*12)+1);
+    const n = parseInt(correct) + delta;
+    if (n > 0 && n <= max) set.add(String(n));
+  }
+  return shuffle([...set]);
+}
+function genQuestions(type) {
+  const qs = [];
+  for (let i = 0; i < 10; i++) {
+    const t = type;
+    let q = {};
+    if (t === 0) {
+      const n = Math.floor(Math.random()*127)+1;
+      const ans = dec2bin(n);
+      q = { type:'dec2bin', tag: MOD_TAGS[0], text:'Convierte el siguiente número decimal a binario:', val:String(n), answer:ans, opts:genWrongBin(ans,255), pts:100 };
+    } else if (t === 1) {
+      const n = Math.floor(Math.random()*127)+1;
+      const bin = dec2bin(n);
+      q = { type:'bin2dec', tag: MOD_TAGS[1], text:'¿Cuál es el valor decimal de este número binario?', val:bin, answer:String(n), opts:genWrongDec(String(n),255), pts:100 };
+    }
+    qs.push(q);
+  }
+  return qs;
+}
+
+// ══ LOAD MODULE ══
+function loadModule(idx) {
+  currentModIdx = idx;
+  qData = genQuestions(idx);
+  qIdx = 0; qAnswered = false;
+  document.getElementById('hud-name').textContent = player;
+  document.getElementById('hud-pts').textContent = score;
+  document.getElementById('hud-ok').textContent = totalOk;
+  document.getElementById('hud-streak').textContent = streak + '🔥';
+  show('s-question');
+  renderQ();
+}
+
+// ══ RENDER QUESTION ══
+function renderQ() {
+  clearTimer();
+  qAnswered = false;
+  const q = qData[qIdx];
+  document.getElementById('q-tag').textContent = q.tag;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('q-val').textContent = q.val;
+  document.getElementById('q-feedback').style.display = 'none';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('q-prog').style.width = ((qIdx/10)*100) + '%';
+  document.getElementById('q-prog-label').textContent = (qIdx+1) + ' / 10';
+
+  const area = document.getElementById('q-opts');
+  area.innerHTML = '';
+  q.opts.forEach(o => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.textContent = o;
+    btn.onclick = () => checkAnswer(o, btn, q);
+    area.appendChild(btn);
+  });
+
+  startTimer(q);
+  qStartTime = Date.now();
+}
+
+// ══ TIMER ══
+function startTimer(q) {
+  timerLeft = 30;
+  updateTimerUI();
+  timerInterval = setInterval(() => {
+    timerLeft--;
+    updateTimerUI();
+    if (timerLeft <= 0) {
+      clearTimer();
+      if (!qAnswered) doTimeout(q);
+    }
+  }, 1000);
+}
+function clearTimer() { clearInterval(timerInterval); timerInterval = null; }
+function updateTimerUI() {
+  const pct = (timerLeft/30)*100;
+  const fill = document.getElementById('timer-fill');
+  fill.style.width = pct + '%';
+  fill.style.background = timerLeft > 15 ? '#F26522' : timerLeft > 8 ? '#F1C40F' : '#E74C3C';
+  document.getElementById('hud-timer').textContent = timerLeft;
+}
+
+function doTimeout(q) {
+  qAnswered = true;
+  streak = 0;
+  totalQ++;
+  qData[qIdx]._correct = false;
+  document.getElementById('hud-streak').textContent = streak + '🔥';
+  disableOpts();
+  highlightCorrect(q.answer);
+  const fb = document.getElementById('q-feedback');
+  fb.className = 'feedback-box timeout';
+  fb.textContent = '⏱ Tiempo agotado. Respuesta correcta: ' + q.answer;
+  fb.style.display = 'block';
+  document.getElementById('next-btn').style.display = 'inline-flex';
+  qData[qIdx]._elapsed = 30;
+}
+
+// ══ CHECK ANSWER ══
+function checkAnswer(val, btn, q) {
+  if (qAnswered) return;
+  qAnswered = true;
+  clearTimer();
+  const elapsed = Math.min((Date.now()-qStartTime)/1000, 30);
+  qData[qIdx]._elapsed = elapsed;
+  totalQ++;
+  disableOpts();
+  const ok = val === q.answer;
+  btn.classList.add(ok ? 'correct' : 'wrong');
+  if (!ok) highlightCorrect(q.answer);
+  const fb = document.getElementById('q-feedback');
+  if (ok) {
+    const pts = Math.max(10, Math.round(q.pts * (timerLeft/30)));
+    score += pts; totalOk++; streak++;
+    qData[qIdx]._correct = true;
+    if (streak > maxStreak) maxStreak = streak;
+    fb.className = 'feedback-box ok';
+    fb.textContent = '✓ ¡Correcto! +' + pts + ' puntos';
+  } else {
+    streak = 0;
+    qData[qIdx]._correct = false;
+    fb.className = 'feedback-box fail';
+    fb.textContent = '✗ Incorrecto. La respuesta era: ' + q.answer;
+  }
+  fb.style.display = 'block';
+  document.getElementById('hud-pts').textContent = score;
+  document.getElementById('hud-ok').textContent = totalOk;
+  document.getElementById('hud-streak').textContent = streak + '🔥';
+  document.getElementById('next-btn').style.display = 'inline-flex';
+}
+
+function disableOpts() {
+  document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+}
+function highlightCorrect(ans) {
+  document.querySelectorAll('.opt-btn').forEach(b => {
+    if (b.textContent === ans) b.classList.add('correct');
+  });
+}
+
+// ══ NEXT QUESTION ══
+function nextQuestion() {
+  qIdx++;
+  if (qIdx >= 10) {
+    finishModule();
+  } else {
+    renderQ();
+  }
+}
+
+function finishModule() {
+  clearTimer();
+  let modOk = 0, totalTime = 0;
+  qData.forEach(q => {
+    const elapsed = q._elapsed || 30;
+    totalTime += elapsed;
+    if (q._correct) modOk++;
+  });
+  const avgTime = totalTime / 10;
+  const acc = modOk / 10;
+  const modResult = { modIdx: currentModIdx, name: MOD_NAMES[currentModIdx], correct: modOk, total: 10, acc, avgTime };
+  const existingIdx = moduleResults.findIndex(r => r.modIdx === currentModIdx);
+  if (existingIdx >= 0) {
+    moduleResults[existingIdx] = modResult;
+  } else {
+    moduleResults.push(modResult);
+  }
+  completedMods.add(currentModIdx);
+  modsDone = completedMods.size;
+  updateSelectStats();
+  show('s-select');
+}
+
+function endGame() {
+  if (moduleResults.length === 0) {
+    alert('Completa al menos un módulo antes de ver tus resultados.');
+    return;
+  }
+  renderResults();
+  show('s-results');
+}
+
+// ══ RESULTS ══
+function renderResults() {
+  document.getElementById('res-name-label').textContent = 'Resultado de';
+  document.getElementById('res-player-name').textContent = player;
+  const acc = totalQ > 0 ? Math.round(totalOk/totalQ*100) : 0;
+  document.getElementById('r-pts').textContent = score;
+  document.getElementById('r-acc').textContent = acc + '%';
+  document.getElementById('r-ok').textContent = totalOk + '/' + totalQ;
+
+  // Badge
+  let badge = '';
+  if (acc >= 90) badge = '🏆 Maestro Binario';
+  else if (acc >= 75) badge = '⭐ Experto Digital';
+  else if (acc >= 60) badge = '💡 Aprendiz Avanzado';
+  else badge = '🌱 Explorador Binario';
+  document.getElementById('res-badge').textContent = badge;
+
+  // Accuracy bars
+  const accBar = document.getElementById('chart-acc');
+  accBar.innerHTML = '';
+  moduleResults.forEach(r => {
+    const pct = Math.round(r.acc * 100);
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+    col.innerHTML = `<div class="bar-pct">${pct}%</div><div class="bar-body" style="height:${Math.max(4,pct*0.72)}px"></div><div class="bar-lbl">${r.name.replace(' → ','\n→ ')}</div>`;
+    accBar.appendChild(col);
+  });
+
+  // Time bars
+  const timeBar = document.getElementById('chart-time');
+  timeBar.innerHTML = '';
+  const maxT = Math.max(...moduleResults.map(r => r.avgTime), 1);
+  moduleResults.forEach(r => {
+    const t = r.avgTime.toFixed(1);
+    const h = Math.max(4, (r.avgTime/maxT)*72);
+    const col = document.createElement('div');
+    col.className = 'bar-col';
+    col.innerHTML = `<div class="bar-pct" style="color:#64748b">${t}s</div><div class="bar-body green-bar" style="height:${h}px"></div><div class="bar-lbl">${r.name.replace(' → ','\n→ ')}</div>`;
+    timeBar.appendChild(col);
+  });
+}
+
+// ══ PDF REPORT ══
+function downloadPDF() {
+  if (!window.jspdf) { alert('La librería PDF no está disponible. Intenta recargar la página.'); return; }
+  if (moduleResults.length === 0) { alert('No hay resultados para exportar todavía.'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation:'portrait', unit:'mm', format:'a4' });
+  const W = 210, H = 297;
+
+  // Colors
+  const navy   = [13, 27, 62];
+  const navy2  = [26, 45, 90];
+  const orange = [242, 101, 34];
+  const white  = [255, 255, 255];
+  const gray   = [150, 170, 200];
+  const green  = [46, 204, 113];
+  const red    = [231, 76, 60];
+
+  // BG
+  doc.setFillColor(...navy);
+  doc.rect(0,0,W,H,'F');
+
+  // Top bar
+  doc.setFillColor(...navy2);
+  doc.rect(0,0,W,22,'F');
+  doc.setFillColor(...orange);
+  doc.rect(0,22,W,2,'F');
+
+  // Logo block
+  doc.setFillColor(...orange);
+  doc.roundedRect(10,5,14,14,2,2,'F');
+  doc.setFont('helvetica','bold');
+  doc.setFontSize(7);
+  doc.setTextColor(...white);
+  doc.text('01',17,13.5, { align:'center' });
+
+  doc.setFontSize(7);
+  doc.setTextColor(...orange);
+  doc.text('UNIVERSIDAD CIENTÍFICA DEL SUR',28,10);
+  doc.setFontSize(11);
+  doc.setTextColor(...white);
+  doc.text('BinaryQuest',28,17);
+
+  doc.setFontSize(7);
+  doc.setTextColor(...orange);
+  doc.text('MEJÓRATE TÚ, MEJORA EL MUNDO', W-12, 13, {align:'right'});
+
+  // Title section
+  doc.setFontSize(8);
+  doc.setTextColor(...orange);
+  doc.text('REPORTE DE DESEMPEÑO · LENGUAJE BINARIO', W/2, 36, {align:'center'});
+
+  doc.setFontSize(22);
+  doc.setTextColor(...white);
+  doc.text(player, W/2, 48, {align:'center'});
+
+  const acc = totalQ > 0 ? Math.round(totalOk/totalQ*100) : 0;
+  let badge = acc >= 90 ? 'Maestro Binario' : acc >= 75 ? 'Experto Digital' : acc >= 60 ? 'Aprendiz Avanzado' : 'Explorador Binario';
+  doc.setFontSize(9);
+  doc.setTextColor(...orange);
+  doc.text('[ ' + badge.toUpperCase() + ' ]', W/2, 56, {align:'center'});
+
+  // Divider
+  doc.setDrawColor(...navy2);
+  doc.setLineWidth(0.3);
+  doc.line(14, 62, W-14, 62);
+
+  // Stats row
+  const stats = [
+    { label:'PUNTOS TOTALES', val: String(score), col: orange },
+    { label:'PRECISIÓN',      val: acc + '%',    col: green },
+    { label:'RESPUESTAS OK',  val: totalOk + '/' + totalQ, col: white },
+    { label:'RACHA MÁX.',     val: String(maxStreak), col: orange },
+  ];
+  const colW = (W-28)/4;
+  stats.forEach((s,i) => {
+    const x = 14 + i*colW + colW/2;
+    doc.setFillColor(...navy2);
+    doc.roundedRect(14 + i*colW, 66, colW-3, 22, 2, 2, 'F');
+    doc.setFontSize(6.5);
+    doc.setTextColor(...gray);
+    doc.text(s.label, x, 73, {align:'center'});
+    doc.setFontSize(14);
+    doc.setTextColor(...s.col);
+    doc.text(s.val, x, 82, {align:'center'});
+  });
+
+  // Section: Module results
+  let y = 97;
+  doc.setFontSize(8);
+  doc.setTextColor(...orange);
+  doc.text('RENDIMIENTO POR MÓDULO', 14, y);
+  doc.setDrawColor(...orange);
+  doc.setLineWidth(0.5);
+  doc.line(14, y+2, 80, y+2);
+  y += 8;
+
+  // Table header
+  const cols = [14, 70, 110, 140, 170];
+  const headers = ['MÓDULO','CORRECTAS','PRECISIÓN','T. PROMEDIO','PUNTOS EST.'];
+  doc.setFillColor(...navy2);
+  doc.rect(14, y, W-28, 8, 'F');
+  doc.setFontSize(6.5);
+  doc.setTextColor(...orange);
+  headers.forEach((h,i) => doc.text(h, cols[i]+1, y+5.5));
+  y += 8;
+
+  moduleResults.forEach((r, ri) => {
+    if (ri % 2 === 0) {
+      doc.setFillColor(20,35,75);
+      doc.rect(14, y, W-28, 9, 'F');
+    }
+    doc.setFontSize(8);
+    doc.setTextColor(...white);
+    doc.text(r.name, cols[0]+1, y+6);
+    doc.text(r.correct + ' / ' + r.total, cols[1]+1, y+6);
+    const pct = Math.round(r.acc*100);
+    doc.setTextColor(pct>=70 ? green : pct>=50 ? orange : red);
+    doc.text(pct + '%', cols[2]+1, y+6);
+    doc.setTextColor(...white);
+    doc.text(r.avgTime.toFixed(1) + 's', cols[3]+1, y+6);
+    doc.text(String(Math.round(r.correct/r.total*100*10)), cols[4]+1, y+6);
+    y += 9;
+  });
+  y += 6;
+
+  // Bar chart — accuracy
+  doc.setFontSize(8);
+  doc.setTextColor(...orange);
+  doc.text('GRÁFICA DE PRECISIÓN POR MÓDULO', 14, y);
+  doc.setDrawColor(...orange);
+  doc.line(14, y+2, 100, y+2);
+  y += 10;
+
+  const chartH = 40, chartW = W-28;
+  doc.setFillColor(...navy2);
+  doc.rect(14, y, chartW, chartH, 'F');
+
+  const barW = Math.min(20, (chartW - 10) / moduleResults.length - 8);
+  const gap  = (chartW - moduleResults.length * barW) / (moduleResults.length + 1);
+
+  moduleResults.forEach((r, i) => {
+    const pct = Math.round(r.acc * 100);
+    const barH = (pct / 100) * (chartH - 12);
+    const x = 14 + gap + i*(barW+gap);
+    const barY = y + chartH - 8 - barH;
+    doc.setFillColor(...(pct>=70?green:pct>=50?orange:red));
+    doc.rect(x, barY, barW, barH, 'F');
+    doc.setFontSize(5.5);
+    doc.setTextColor(...white);
+    doc.text(pct+'%', x + barW/2, barY-1.5, {align:'center'});
+    const shortName = r.name.length > 10 ? r.name.substring(0,10)+'.' : r.name;
+    doc.text(shortName, x + barW/2, y+chartH-2, {align:'center'});
+  });
+  y += chartH + 10;
+
+  // Bar chart — avg time
+  doc.setFontSize(8);
+  doc.setTextColor(...orange);
+  doc.text('TIEMPO PROMEDIO DE RESPUESTA (SEGUNDOS)', 14, y);
+  doc.setDrawColor(...orange);
+  doc.line(14, y+2, 120, y+2);
+  y += 10;
+
+  doc.setFillColor(...navy2);
+  doc.rect(14, y, chartW, chartH, 'F');
+  const maxT = Math.max(...moduleResults.map(r=>r.avgTime),1);
+  moduleResults.forEach((r,i) => {
+    const barH = Math.max(2,(r.avgTime/maxT)*(chartH-12));
+    const x = 14 + gap + i*(barW+gap);
+    const barY = y + chartH - 8 - barH;
+    doc.setFillColor(26,120,200);
+    doc.rect(x, barY, barW, barH, 'F');
+    doc.setFontSize(5.5);
+    doc.setTextColor(...white);
+    doc.text(r.avgTime.toFixed(1)+'s', x+barW/2, barY-1.5, {align:'center'});
+    const shortName = r.name.length > 10 ? r.name.substring(0,10)+'.' : r.name;
+    doc.text(shortName, x+barW/2, y+chartH-2, {align:'center'});
+  });
+  y += chartH + 10;
+
+  // Recommendations
+  doc.setFontSize(8);
+  doc.setTextColor(...orange);
+  doc.text('OBSERVACIONES', 14, y);
+  doc.setDrawColor(...orange);
+  doc.line(14, y+2, 62, y+2);
+  y += 8;
+
+  const recs = [];
+  if (acc >= 85) recs.push('Excelente desempeño. Domina los conceptos fundamentales del lenguaje binario.');
+  else if (acc >= 65) recs.push('Buen desempeño. Continúa practicando los módulos con menor precisión.');
+  else recs.push('Se recomienda reforzar los conceptos revisando el material del curso.');
+  if (maxStreak >= 5) recs.push(`Racha máxima de ${maxStreak} respuestas correctas: ¡excelente concentración!`);
+  moduleResults.filter(r=>r.acc<0.6).forEach(r => recs.push(`Módulo "${r.name}": requiere mayor práctica (${Math.round(r.acc*100)}% de precisión).`));
+  if (recs.length === 0) recs.push('Reporte generado correctamente.');
+
+  recs.forEach(rec => {
+    doc.setFontSize(8);
+    doc.setTextColor(...white);
+    doc.text('• ' + rec, 16, y, {maxWidth: W-32});
+    y += 7;
+  });
+
+  // Footer
+  doc.setFillColor(...navy2);
+  doc.rect(0, H-14, W, 14, 'F');
+  doc.setFillColor(...orange);
+  doc.rect(0, H-14, W, 1.5, 'F');
+  const now = new Date();
+  const fecha = now.toLocaleDateString('es-PE',{year:'numeric',month:'long',day:'numeric'});
+  doc.setFontSize(6.5);
+  doc.setTextColor(...gray);
+  doc.text('Universidad Científica del Sur · Curso Legal Tech · BinaryQuest Simulator', W/2, H-8, {align:'center'});
+  doc.text('Generado el ' + fecha, W/2, H-4, {align:'center'});
+
+  doc.save('BinaryQuest_' + player.replace(/\s+/g,'_') + '.pdf');
+}
+
+// ══ RESET ══
+function resetGame() {
+  player=''; score=0; totalQ=0; totalOk=0; streak=0; maxStreak=0;
+  modsDone=0; moduleResults=[]; completedMods=new Set(); currentModIdx=null;
+  qData=[]; qIdx=0;
+  // reset module cards
+  for(let i=0;i<2;i++){
+    const c=document.getElementById('mod-'+i);
+    if(c){
+      c.classList.remove('completed');
+      const labels=['MÓDULO 1','MÓDULO 2'];
+      c.querySelector('.mod-badge').textContent=labels[i];
+    }
+  }
+  document.getElementById('player-name').value='';
+  show('s-intro');
+}
+</script>
+</body>
+</html>
